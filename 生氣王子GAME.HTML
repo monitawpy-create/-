@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>生氣王子 · 5個互動遊戲</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: '標楷體', 'KaiTi', 'PingFang HK', 'Microsoft YaHei', sans-serif;
+            background: #f5f0e8;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        .main-title {
+            text-align: center;
+            font-size: 2.8rem;
+            letter-spacing: 10px;
+            color: #2c3e50;
+            border-bottom: 4px double #2c3e50;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+
+        .main-title small {
+            display: block;
+            font-size: 1.2rem;
+            letter-spacing: 4px;
+            color: #7f8c8d;
+            margin-top: 4px;
+        }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .game-card {
+            background: #ffffff;
+            border: 3px solid #2c3e50;
+            border-radius: 12px;
+            padding: 18px 14px 22px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .game-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        }
+
+        .game-card .icon {
+            font-size: 3.2rem;
+            margin-bottom: 4px;
+        }
+
+        .game-card .name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #2c3e50;
+            letter-spacing: 2px;
+        }
+
+        .game-card .desc {
+            font-size: 0.85rem;
+            color: #555;
+            margin-top: 4px;
+            line-height: 1.4;
+        }
+
+        .game-card .tag {
+            display: inline-block;
+            background: #2c3e50;
+            color: #fff;
+            font-size: 0.7rem;
+            padding: 2px 14px;
+            border-radius: 20px;
+            margin-top: 6px;
+            letter-spacing: 1px;
+        }
+
+        /* ===== 遊戲頁面 ===== */
+        .game-page {
+            display: none;
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 24px 24px 30px;
+            margin-top: 20px;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.12);
+            border: 3px solid #2c3e50;
+        }
+
+        .game-page.active {
+            display: block;
+        }
+
+        .game-page .back-btn {
+            background: #2c3e50;
+            color: #fff;
+            border: none;
+            padding: 6px 22px;
+            font-size: 0.95rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-family: '標楷體', 'KaiTi', sans-serif;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+            transition: 0.1s;
+        }
+
+        .game-page .back-btn:hover {
+            background: #1a2632;
+        }
+
+        .game-page h2 {
+            text-align: center;
+            font-size: 1.8rem;
+            letter-spacing: 6px;
+            border-bottom: 3px double #2c3e50;
+            padding-bottom: 6px;
+            margin-bottom: 14px;
+        }
+
+        .game-page .sub {
+            text-align: center;
+            font-size: 1rem;
+            color: #555;
+            letter-spacing: 2px;
+            margin-bottom: 14px;
+        }
+
+        .game-page .result {
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #27ae60;
+            margin-top: 12px;
+            min-height: 2.5rem;
+        }
+
+        .game-page .result .wrong {
+            color: #c0392b;
+        }
+
+        /* ===== 遊戲 1：圈一圈 ===== */
+        .circle-options {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+            margin: 10px 0;
+        }
+
+        .circle-options .opt {
+            border: 3px solid #2c3e50;
+            border-radius: 50%;
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            font-weight: bold;
+            cursor: pointer;
+            background: #fff;
+            transition: 0.1s;
+            user-select: none;
+        }
+
+        .circle-options .opt:hover {
+            background: #ecf0f1;
+        }
+
+        .circle-options .opt.selected {
+            background: #2c3e50;
+            color: #fff;
+        }
+
+        .circle-options .opt.correct {
+            background: #27ae60;
+            color: #fff;
+            border-color: #27ae60;
+        }
+
+        .circle-options .opt.wrong {
+            background: #c0392b;
+            color: #fff;
+            border-color: #c0392b;
+        }
+
+        .q-text {
+            font-size: 1.3rem;
+            text-align: center;
+            margin: 6px 0;
+            letter-spacing: 2px;
+        }
+
+        /* ===== 遊戲 2：配對 ===== */
+        .match-area {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px 40px;
+            margin: 10px 0;
+        }
+
+        .match-col {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-width: 120px;
+        }
+
+        .match-col .label {
+            font-weight: bold;
+            text-align: center;
+            border-bottom: 2px solid #2c3e50;
+            padding-bottom: 4px;
+        }
+
+        .match-item {
+            border: 2px solid #2c3e50;
+            border-radius: 8px;
+            padding: 8px 16px;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            background: #fff;
+            transition: 0.1s;
+            user-select: none;
+        }
+
+        .match-item:hover {
+            background: #ecf0f1;
+        }
+
+        .match-item.selected {
+            background: #2c3e50;
+            color: #fff;
+        }
+
+        .match-item.matched {
+            background: #27ae60;
+            color: #fff;
+            border-color: #27ae60;
+            cursor: default;
+        }
+
+        .match-item.wrong-match {
+            background: #c0392b;
+            color: #fff;
+            border-color: #c0392b;
+        }
+
+        /* ===== 遊戲 3：排序 ===== */
+        .sort-area {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-width: 500px;
+            margin: 10px auto;
+        }
+
+        .sort-item {
+            border: 2px solid #2c3e50;
+            border-radius: 8px;
+            padding: 10px 18px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-align: center;
+            cursor: grab;
+            background: #fff;
+            transition: 0.1s;
+            user-select: none;
+        }
+
+        .sort-item:hover {
+            background: #ecf0f1;
+        }
+
+        .sort-item.dragging {
+            opacity: 0.5;
+        }
+
+        .sort-item.drag-over {
+            border-color: #27ae60;
+            background: #eafaf1;
+        }
+
+        .sort-item.placed {
+            background: #27ae60;
+            color: #fff;
+            border-color: #27ae60;
+            cursor: default;
+        }
+
+        /* ===== 遊戲 4：選擇題 ===== */
+        .choice-options {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin: 10px 0;
+        }
+
+        .choice-options .opt {
+            border: 3px solid #2c3e50;
+            border-radius: 10px;
+            padding: 10px 24px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            background: #fff;
+            transition: 0.1s;
+            user-select: none;
+            min-width: 80px;
+        }
+
+        .choice-options .opt:hover {
+            background: #ecf0f1;
+        }
+
+        .choice-options .opt.correct {
+            background: #27ae60;
+            color: #fff;
+            border-color: #27ae60;
+        }
+
+        .choice-options .opt.wrong {
+            background: #c0392b;
+            color: #fff;
+            border-color: #c0392b;
+        }
+
+        /* ===== 遊戲 5：連連看 ===== */
+        .connect-area {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px 50px;
+            margin: 10px 0;
+        }
+
+        .connect-col {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .connect-col .label {
+            font-weight: bold;
+            text-align: center;
+            border-bottom: 2px solid #2c3e50;
+            padding-bottom: 4px;
+        }
+
+        .connect-item {
+            border: 2px solid #2c3e50;
+            border-radius: 8px;
+            padding: 8px 20px;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            background: #fff;
+            transition: 0.1s;
+            user-select: none;
+            min-width: 80px;
+        }
+
+        .connect-item:hover {
+            background: #ecf0f1;
+        }
+
+        .connect-item.selected {
+            background: #2c3e50;
+            color: #fff;
+        }
+
+        .connect-item.matched {
+            background: #27ae60;
+            color: #fff;
+            border-color: #27ae60;
+            cursor: default;
+        }
+
+        .connect-item.wrong-match {
+            background: #c0392b;
+            color: #fff;
+            border-color: #c0392b;
+        }
+
+        /* ===== 通用按鈕 ===== */
+        .btn-check {
+            background: #27ae60;
+            color: #fff;
+            border: none;
+            padding: 8px 30px;
+            font-size: 1.1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-family: '標楷體', 'KaiTi', sans-serif;
+            letter-spacing: 2px;
+            margin-top: 8px;
+        }
+
+        .btn-check:hover {
+            background: #1e8449;
+        }
+
+        .btn-reset {
+            background: #7f8c8d;
+            color: #fff;
+            border: none;
+            padding: 8px 24px;
+            font-size: 1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-family: '標楷體', 'KaiTi', sans-serif;
+            letter-spacing: 2px;
+            margin-top: 8px;
+            margin-left: 10px;
+        }
+
+        .btn-reset:hover {
+            background: #5d6d7e;
+        }
+
+        .btn-center {
+            text-align: center;
+            margin-top: 8px;
+        }
+
+        /* ===== 響應式 ===== */
+        @media screen and (max-width: 800px) {
+            .game-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .main-title {
+                font-size: 2rem;
+                letter-spacing: 6px;
+            }
+
+            .game-page {
+                padding: 16px 14px;
+            }
+
+            .circle-options .opt {
+                width: 60px;
+                height: 60px;
+                font-size: 1.3rem;
+            }
+
+            .match-area,
+            .connect-area {
+                gap: 12px 20px;
+            }
+        }
+
+        @media screen and (max-width: 500px) {
+            .game-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .main-title {
+                font-size: 1.6rem;
+                letter-spacing: 4px;
+            }
+
+            .main-title small {
+                font-size: 0.9rem;
+            }
+
+            .game-page h2 {
+                font-size: 1.4rem;
+                letter-spacing: 3px;
+            }
+
+            .q-text {
+                font-size: 1rem;
+            }
+
+            .circle-options .opt {
+                width: 50px;
+                height: 50px;
+                font-size: 1.1rem;
+            }
+
+            .match-item,
+            .connect-item,
+            .sort-item,
+            .choice-options .opt {
+                font-size: 0.95rem;
+                padding: 6px 12px;
+            }
+
+            .match-col {
+                min-width: 80px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <!-- ===== 主菜單 ===== -->
+        <div id="mainMenu">
+            <div class="main-title">
+                🎮 生氣王子
+                <small>5 個互動遊戲 · 不用打字</small>
+            </div>
+            <div class="game-grid">
+                <div class="game-card" onclick="showGame(1)">
+                    <div class="icon">🔵</div>
+                    <div class="name">圈一圈</div>
+                    <div class="desc">圈出正確的量詞</div>
+                    <div class="tag">8 題</div>
+                </div>
+                <div class="game-card" onclick="showGame(2)">
+                    <div class="icon">🔗</div>
+                    <div class="name">配對</div>
+                    <div class="desc">詞語配對意思</div>
+                    <div class="tag">6 題</div>
+                </div>
+                <div class="game-card" onclick="showGame(3)">
+                    <div class="icon">🔢</div>
+                    <div class="name">排序</div>
+                    <div class="desc">故事順序排列</div>
+                    <div class="tag">6 張卡</div>
+                </div>
+                <div class="game-card" onclick="showGame(4)">
+                    <div class="icon">❓</div>
+                    <div class="name">選擇題</div>
+                    <div class="desc">True or False</div>
+                    <div class="tag">8 題</div>
+                </div>
+                <div class="game-card" onclick="showGame(5)">
+                    <div class="icon">🧩</div>
+                    <div class="name">連連看</div>
+                    <div class="desc">量詞配名詞</div>
+                    <div class="tag">6 題</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================== -->
+        <!-- 遊戲 1：圈一圈                                              -->
+        <!-- ========================================================== -->
+        <div id="game1" class="game-page">
+            <button class="back-btn" onclick="hideGame(1)">← 返回</button>
+            <h2>🔵 圈一圈</h2>
+            <div class="sub">點擊圈出正確的量詞</div>
+            <div id="game1Content"></div>
+            <div class="result" id="game1Result"></div>
+        </div>
+
+        <!-- ========================================================== -->
+        <!-- 遊戲 2：配對                                                -->
+        <!-- ========================================================== -->
+        <div id="game2" class="game-page">
+            <button class="back-btn" onclick="hideGame(2)">← 返回</button>
+            <h2>🔗 配對</h2>
+            <div class="sub">點擊左邊詞語，再點擊右邊意思</div>
+            <div id="game2Content"></div>
+            <div class="result" id="game2Result"></div>
+        </div>
+
+        <!-- ========================================================== -->
+        <!-- 遊戲 3：排序                                                -->
+        <!-- ========================================================== -->
+        <div id="game3" class="game-page">
+            <button class="back-btn" onclick="hideGame(3)">← 返回</button>
+            <h2>🔢 排序</h2>
+            <div class="sub">拖曳卡片，按故事順序排列（由上到下）</div>
+            <div id="game3Content"></div>
+            <div class="result" id="game3Result"></div>
+        </div>
+
+        <!-- ========================================================== -->
+        <!-- 遊戲 4：選擇題                                              -->
+        <!-- ========================================================== -->
+        <div id="game4" class="game-page">
+            <button class="back-btn" onclick="hideGame(4)">← 返回</button>
+            <h2>❓ 選擇題</h2>
+            <div class="sub">閱讀句子，點選 T（對）或 F（錯）</div>
+            <div id="game4Content"></div>
+            <div class="result" id="game4Result"></div>
+        </div>
+
+        <!-- ========================================================== -->
+        <!-- 遊戲 5：連連看                                              -->
+        <!-- ========================================================== -->
+        <div id="game5" class="game-page">
+            <button class="back-btn" onclick="hideGame(5)">← 返回</button>
+            <h2>🧩 連連看</h2>
+            <div class="sub">點擊左邊量詞，再點擊右邊名詞</div>
+            <div id="game5Content"></div>
+            <div class="result" id="game5Result"></div>
+        </div>
+
+    </div>
+
+    <script>
+        // =============================================================
+        // 遊戲 1：圈一圈
+        // =============================================================
+        const game1Data = [
+            { question: '艾迪是一（ ）愛生氣的王子。', options: ['位', '個', '隻'], answer: 1 },
+            { question: '這（ ）是艾迪的爸爸國王。', options: ['位', '個', '隻'], answer: 0 },
+            { question: '遊樂園裡有一（ ）好大的摩天輪。', options: ['座', '個', '輛'], answer: 0 },
+            { question: '他們開一（ ）車去遊樂園。', options: ['座', '個', '輛'], answer: 2 },
+            { question: '艾迪想騎一（ ）旋轉木馬。', options: ['個', '匹', '隻'], answer: 1 },
+            { question: '爸爸買了兩（ ）遊樂園的門票。', options: ['張', '個', '件'], answer: 0 },
+            { question: '他們唱了一（ ）不生氣魔法歌。', options: ['首', '個', '件'], answer: 0 },
+            { question: '艾迪換了一（ ）新衣服。', options: ['張', '個', '件'], answer: 2 }
+        ];
+
+        let game1Index = 0;
+        let game1Score = 0;
+        let game1Answered = false;
+
+        function renderGame1() {
+            const container = document.getElementById('game1Content');
+            const data = game1Data[game1Index];
+            if (!data) {
+                container.innerHTML = `
+                    <div style="text-align:center;font-size:1.3rem;padding:20px;">
+                        ✅ 完成！你答對了 ${game1Score} / ${game1Data.length} 題！
+                        <br><br>
+                        <button class="btn-check" onclick="resetGame1()">🔄 再玩一次</button>
+                    </div>
+                `;
+                document.getElementById('game1Result').textContent = '';
+                return;
+            }
+
+            let html = `
+                <div class="q-text">${data.question}</div>
+                <div class="circle-options" id="game1Options">
+            `;
+            data.options.forEach((opt, idx) => {
+                html += `<div class="opt" data-idx="${idx}" onclick="selectGame1(${idx})">${opt}</div>`;
+            });
+            html += `</div>
+                <div style="text-align:center;font-size:0.95rem;color:#555;margin-top:4px;">
+                    第 ${game1Index + 1} / ${game1Data.length} 題
+                </div>
+            `;
+            container.innerHTML = html;
+            document.getElementById('game1Result').textContent = '';
+            game1Answered = false;
+        }
+
+        function selectGame1(idx) {
+            if (game1Answered) return;
+            const data = game1Data[game1Index];
+            const opts = document.querySelectorAll('#game1Options .opt');
+            opts.forEach((el, i) => {
+                el.classList.remove('selected', 'correct', 'wrong');
+                if (i === idx) {
+                    if (i === data.answer) {
+                        el.classList.add('correct');
+                        game1Score++;
+                        document.getElementById('game1Result').textContent = '✅ 答對了！';
+                        game1Answered = true;
+                    } else {
+                        el.classList.add('wrong');
+                        opts[data.answer].classList.add('correct');
+                        document.getElementById('game1Result').textContent = '❌ 答案是：' + data.options[data.answer];
+                        game1Answered = true;
+                    }
+                    setTimeout(() => {
+                        game1Index++;
+                        renderGame1();
+                    }, 800);
+                }
+            });
+        }
+
+        function resetGame1() {
+            game1Index = 0;
+            game1Score = 0;
+            game1Answered = false;
+            renderGame1();
+        }
+
+        // =============================================================
+        // 遊戲 2：配對
+        // =============================================================
+        const game2Data = [
+            { left: '生氣', right: '不開心、想發火' },
+            { left: '開心', right: '心裡很舒服、想笑' },
+            { left: '遊樂園', right: '有很多遊樂設施的地方' },
+            { left: '溝通', right: '和別人說話、交換想法' },
+            { left: '王子', right: '國王的兒子' },
+            { left: '魔法', right: '神奇的力量' }
+        ];
+
+        let game2Left = [];
+        let game2Right = [];
+        let game2Selected = null;
+        let game2Matches = 0;
+        let game2Lock = false;
+
+        function shuffleGame2() {
+            // 複製並打亂右邊陣列
+            const rightItems = game2Data.map(d => d.right);
+            for (let i = rightItems.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [rightItems[i], rightItems[j]] = [rightItems[j], rightItems[i]];
+            }
+            return rightItems;
+        }
+
+        function renderGame2() {
+            const container = document.getElementById('game2Content');
+            if (game2Matches >= game2Data.length) {
+                container.innerHTML = `
+                    <div style="text-align:center;font-size:1.3rem;padding:20px;">
+                        🎉 全部配對完成！你太棒了！
+                        <br><br>
+                        <button class="btn-check" onclick="resetGame2()">🔄 再玩一次</button>
+                    </div>
+                `;
+                document.getElementById('game2Result').textContent = '';
+                return;
+            }
+
+            const shuffledRight = shuffleGame2();
+            game2Left = game2Data.map(d => d.left);
+            game2Right = shuffledRight;
+            game2Selected = null;
+            game2Lock = false;
+
+            let html = `
+                <div class="match-area">
+                    <div class="match-col">
+                        <div class="label">📌 詞語</div>
+            `;
+            game2Left.forEach((item, idx) => {
+                const matched = game2Data.find(d => d.left === item);
+                const isMatched = game2Data.find(d => d.left === item && d.matched === true);
+                const matchedClass = isMatched ? 'matched' : '';
+                html += `<div class="match-item ${matchedClass}" data-side="left" data-idx="${idx}" data-value="${item}" onclick="selectGame2('left', ${idx}, '${item}')">${item}</div>`;
+            });
+            html += `</div><div class="match-col"><div class="label">📌 意思</div>`;
+
+            game2Right.forEach((item, idx) => {
+                const matched = game2Data.find(d => d.right === item && d.matched === true);
+                const matchedClass = matched ? 'matched' : '';
+                html += `<div class="match-item ${matchedClass}" data-side="right" data-idx="${idx}" data-value="${item}" onclick="selectGame2('right', ${idx}, '${item}')">${item}</div>`;
+            });
+            html += `</div></div>`;
+            html += `<div style="text-align:center;font-size:0.95rem;color:#555;margin-top:4px;">
+                    已配對：${game2Matches} / ${game2Data.length}
+                </div>`;
+
+            container.innerHTML = html;
+            document.getElementById('game2Result').textContent = '';
+        }
+
+        function selectGame2(side, idx, value) {
+            if (game2Lock) return;
+            const items = document.querySelectorAll('.match-item');
+
+            // 檢查是否已配對
+            const el = document.querySelector(`.match-item[data-side="${side}"][data-idx="${idx}"]`);
+            if (el.classList.contains('matched')) return;
+
+            if (game2Selected === null) {
+                // 第一次選擇
+                el.classList.add('selected');
+                game2Selected = { side, idx, value, el };
+            } else {
+                // 第二次選擇
+                const first = game2Selected;
+
+                // 不能選同一邊
+                if (first.side === side) {
+                    first.el.classList.remove('selected');
+                    game2Selected = null;
+                    return;
+                }
+
+                // 檢查配對
+                const leftVal = first.side === 'left' ? first.value : value;
+                const rightVal = first.side === 'right' ? first.value : value;
+
+                const match = game2Data.find(d => d.left === leftVal && d.right === rightVal);
+
+                if (match && !match.matched) {
+                    // 正確配對
+                    match.matched = true;
+                    game2Matches++;
+                    first.el.classList.remove('selected');
+                    first.el.classList.add('matched');
+                    el.classList.add('matched');
+                    document.getElementById('game2Result').textContent = '✅ 配對成功！';
+                    game2Selected = null;
+                    setTimeout(() => {
+                        renderGame2();
+                    }, 300);
+                } else {
+                    // 錯誤配對
+                    game2Lock = true;
+                    first.el.classList.remove('selected');
+                    first.el.classList.add('wrong-match');
+                    el.classList.add('wrong-match');
+                    document.getElementById('game2Result').textContent = '❌ 再試一次！';
+                    setTimeout(() => {
+                        first.el.classList.remove('wrong-match');
+                        el.classList.remove('wrong-match');
+                        game2Lock = false;
+                        game2Selected = null;
+                    }, 600);
+                }
+            }
+        }
+
+        function resetGame2() {
+            game2Data.forEach(d => d.matched = false);
+            game2Matches = 0;
+            game2Selected = null;
+            game2Lock = false;
+            renderGame2();
+        }
+
+        // =============================================================
+        // 遊戲 3：排序（拖曳）
+        // =============================================================
+        const game3Data = [
+            '🌅 艾迪和爸爸準備去遊樂園',
+            '😤 艾迪和爸爸吵架了',
+            '🐘 艾迪好生氣，鼻子打結',
+            '😡 爸爸也好生氣',
+            '🎵 他們一起唱不生氣魔法歌',
+            '🎡 開開心心去遊樂園玩'
+        ];
+
+        let game3Items = [];
+        let game3Dragging = null;
+
+        function renderGame3() {
+            const container = document.getElementById('game3Content');
+            // 打亂順序
+            if (game3Items.length === 0) {
+                game3Items = [...game3Data];
+                for (let i = game3Items.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [game3Items[i], game3Items[j]] = [game3Items[j], game3Items[i]];
+                }
+            }
+
+            let html = `<div class="sort-area" id="sortArea">`;
+            game3Items.forEach((item, idx) => {
+                html += `<div class="sort-item" draggable="true" data-idx="${idx}" 
+                            ondragstart="dragStart(event)" ondragend="dragEnd(event)" 
+                            ondragover="dragOver(event)" ondrop="drop(event)">
+                            ${item}
+                        </div>`;
+            });
+            html += `</div>`;
+            html += `<div style="text-align:center;font-size:0.95rem;color:#555;margin-top:4px;">
+                    拖曳卡片排成正確的故事順序（由上到下）
+                </div>`;
+            html += `<div class="btn-center"><button class="btn-check" onclick="checkGame3()">✅ 檢查答案</button></div>`;
+
+            container.innerHTML = html;
+            document.getElementById('game3Result').textContent = '';
+        }
+
+        function dragStart(e) {
+            game3Dragging = e.target;
+            e.target.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', e.target.dataset.idx);
+        }
+
+        function dragEnd(e) {
+            e.target.classList.remove('dragging');
+            document.querySelectorAll('.sort-item').forEach(el => el.classList.remove('drag-over'));
+        }
+
+        function dragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            const target = e.target.closest('.sort-item');
+            if (target && target !== game3Dragging) {
+                document.querySelectorAll('.sort-item').forEach(el => el.classList.remove('drag-over'));
+                target.classList.add('drag-over');
+            }
+        }
+
+        function drop(e) {
+            e.preventDefault();
+            const target = e.target.closest('.sort-item');
+            if (!target || target === game3Dragging) return;
+
+            const dragIdx = parseInt(game3Dragging.dataset.idx);
+            const dropIdx = parseInt(target.dataset.idx);
+
+            // 交換陣列中的位置
+            [game3Items[dragIdx], game3Items[dropIdx]] = [game3Items[dropIdx], game3Items[dragIdx]];
+
+            // 更新 data-idx
+            document.querySelectorAll('.sort-item').forEach((el, i) => {
+                el.dataset.idx = i;
+                el.classList.remove('drag-over');
+            });
+
+            renderGame3();
+        }
+
+        function checkGame3() {
+            const correct = game3Data;
+            let isCorrect = true;
+            for (let i = 0; i < game3Items.length; i++) {
+                if (game3Items[i] !== correct[i]) {
+                    isCorrect = false;
+                    break;
+                }
+            }
+            const result = document.getElementById('game3Result');
+            if (isCorrect) {
+                result.innerHTML = '🎉 完全正確！故事順序排對了！';
+                result.style.color = '#27ae60';
+                // 標記所有卡片
+                document.querySelectorAll('.sort-item').forEach(el => el.classList.add('placed'));
+            } else {
+                result.innerHTML = '❌ 排序不對，再試一次！';
+                result.style.color = '#c0392b';
+            }
+        }
+
+        function resetGame3() {
+            game3Items = [];
+            renderGame3();
+        }
+
+        // =============================================================
+        // 遊戲 4：選擇題（True or False）
+        // =============================================================
+        const game4Data = [
+            { question: '艾迪是一隻愛生氣的小象。', answer: true },
+            { question: '艾迪和爸爸要去動物園。', answer: false },
+            { question: '艾迪和爸爸因為要去哪裡而吵架。', answer: false },
+            { question: '艾迪生氣的時候鼻子會打結。', answer: true },
+            { question: '老鼠爺爺教他們唱「快樂歌」。', answer: false },
+            { question: '艾迪和爸爸最後沒有去遊樂園。', answer: false },
+            { question: '艾迪的爸爸也是一個愛生氣的人。', answer: true },
+            { question: '艾迪從故事中學會了溝通和協調。', answer: true }
+        ];
+
+        let game4Index = 0;
+        let game4Score = 0;
+        let game4Answered = false;
+
+        function renderGame4() {
+            const container = document.getElementById('game4Content');
+            if (game4Index >= game4Data.length) {
+                container.innerHTML = `
+                    <div style="text-align:center;font-size:1.3rem;padding:20px;">
+                        ✅ 完成！你答對了 ${game4Score} / ${game4Data.length} 題！
+                        <br><br>
+                        <button class="btn-check" onclick="resetGame4()">🔄 再玩一次</button>
+                    </div>
+                `;
+                document.getElementById('game4Result').textContent = '';
+                return;
+            }
+
+            const data = game4Data[game4Index];
+            let html = `
+                <div class="q-text">${game4Index + 1}. ${data.question}</div>
+                <div class="choice-options" id="game4Options">
+                    <div class="opt" onclick="selectGame4(true)">✅ T（對）</div>
+                    <div class="opt" onclick="selectGame4(false)">❌ F（錯）</div>
+                </div>
+                <div style="text-align:center;font-size:0.95rem;color:#555;margin-top:4px;">
+                    第 ${game4Index + 1} / ${game4Data.length} 題
+                </div>
+            `;
+            container.innerHTML = html;
+            document.getElementById('game4Result').textContent = '';
+            game4Answered = false;
+        }
+
+        function selectGame4(choice) {
+            if (game4Answered) return;
+            const data = game4Data[game4Index];
+            const opts = document.querySelectorAll('#game4Options .opt');
+            opts.forEach(el => {
+                if (el.textContent.includes('T')) {
+                    if (data.answer === true) el.classList.add('correct');
+                    else if (choice === true && data.answer === false) el.classList.add('wrong');
+                } else {
+                    if (data.answer === false) el.classList.add('correct');
+                    else if (choice === false && data.answer === true) el.classList.add('wrong');
+                }
+            });
+
+            if (choice === data.answer) {
+                game4Score++;
+                document.getElementById('game4Result').textContent = '✅ 答對了！';
+            } else {
+                document.getElementById('game4Result').textContent = '❌ 再想想！答案是 ' + (data.answer ? 'T（對）' : 'F（錯）');
+            }
+            game4Answered = true;
+            setTimeout(() => {
+                game4Index++;
+                renderGame4();
+            }, 800);
+        }
+
+        function resetGame4() {
+            game4Index = 0;
+            game4Score = 0;
+            game4Answered = false;
+            renderGame4();
+        }
+
+        // =============================================================
+        // 遊戲 5：連連看（量詞配名詞）
+        // =============================================================
+        const game5Data = [
+            { left: '個', right: '王子' },
+            { left: '位', right: '國王' },
+            { left: '隻', right: '小象' },
+            { left: '座', right: '摩天輪' },
+            { left: '輛', right: '車' },
+            { left: '匹', right: '木馬' }
+        ];
+
+        let game5Left = [];
+        let game5Right = [];
+        let game5Selected = null;
+        let game5Matches = 0;
+        let game5Lock = false;
+
+        function shuffleGame5() {
+            const rightItems = game5Data.map(d => d.right);
+            for (let i = rightItems.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [rightItems[i], rightItems[j]] = [rightItems[j], rightItems[i]];
+            }
+            return rightItems;
+        }
+
+        function renderGame5() {
+            const container = document.getElementById('game5Content');
+            if (game5Matches >= game5Data.length) {
+                container.innerHTML = `
+                    <div style="text-align:center;font-size:1.3rem;padding:20px;">
+                        🎉 全部連線完成！你太棒了！
+                        <br><br>
+                        <button class="btn-check" onclick="resetGame5()">🔄 再玩一次</button>
+                    </div>
+                `;
+                document.getElementById('game5Result').textContent = '';
+                return;
+            }
+
+            const shuffledRight = shuffleGame5();
+            game5Left = game5Data.map(d => d.left);
+            game5Right = shuffledRight;
+            game5Selected = null;
+            game5Lock = false;
+
+            let html = `
+                <div class="connect-area">
+                    <div class="connect-col">
+                        <div class="label">📌 量詞</div>
+            `;
+            game5Left.forEach((item, idx) => {
+                const matched = game5Data.find(d => d.left === item && d.matched === true);
+                const matchedClass = matched ? 'matched' : '';
+                html += `<div class="connect-item ${matchedClass}" data-side="left" data-idx="${idx}" data-value="${item}" onclick="selectGame5('left', ${idx}, '${item}')">${item}</div>`;
+            });
+            html += `</div><div class="connect-col"><div class="label">📌 名詞</div>`;
+
+            game5Right.forEach((item, idx) => {
+                const matched = game5Data.find(d => d.right === item && d.matched === true);
+                const matchedClass = matched ? 'matched' : '';
+                html += `<div class="connect-item ${matchedClass}" data-side="right" data-idx="${idx}" data-value="${item}" onclick="selectGame5('right', ${idx}, '${item}')">${item}</div>`;
+            });
+            html += `</div></div>`;
+            html += `<div style="text-align:center;font-size:0.95rem;color:#555;margin-top:4px;">
+                    已連線：${game5Matches} / ${game5Data.length}
+                </div>`;
+
+            container.innerHTML = html;
+            document.getElementById('game5Result').textContent = '';
+        }
+
+        function selectGame5(side, idx, value) {
+            if (game5Lock) return;
+            const items = document.querySelectorAll('.connect-item');
+
+            const el = document.querySelector(`.connect-item[data-side="${side}"][data-idx="${idx}"]`);
+            if (el.classList.contains('matched')) return;
+
+            if (game5Selected === null) {
+                el.classList.add('selected');
+                game5Selected = { side, idx, value, el };
+            } else {
+                const first = game5Selected;
+
+                if (first.side === side) {
+                    first.el.classList.remove('selected');
+                    game5Selected = null;
+                    return;
+                }
+
+                const leftVal = first.side === 'left' ? first.value : value;
+                const rightVal = first.side === 'right' ? first.value : value;
+
+                const match = game5Data.find(d => d.left === leftVal && d.right === rightVal);
+
+                if (match && !match.matched) {
+                    match.matched = true;
+                    game5Matches++;
+                    first.el.classList.remove('selected');
+                    first.el.classList.add('matched');
+                    el.classList.add('matched');
+                    document.getElementById('game5Result').textContent = '✅ 連線成功！';
+                    game5Selected = null;
+                    setTimeout(() => {
+                        renderGame5();
+                    }, 300);
+                } else {
+                    game5Lock = true;
+                    first.el.classList.remove('selected');
+                    first.el.classList.add('wrong-match');
+                    el.classList.add('wrong-match');
+                    document.getElementById('game5Result').textContent = '❌ 再試一次！';
+                    setTimeout(() => {
+                        first.el.classList.remove('wrong-match');
+                        el.classList.remove('wrong-match');
+                        game5Lock = false;
+                        game5Selected = null;
+                    }, 600);
+                }
+            }
+        }
+
+        function resetGame5() {
+            game5Data.forEach(d => d.matched = false);
+            game5Matches = 0;
+            game5Selected = null;
+            game5Lock = false;
+            renderGame5();
+        }
+
+        // =============================================================
+        // 通用切換函數
+        // =============================================================
+        function showGame(num) {
+            document.getElementById('mainMenu').style.display = 'none';
+            const page = document.getElementById('game' + num);
+            page.classList.add('active');
+
+            // 初始化對應遊戲
+            if (num === 1) { game1Index = 0;
+                game1Score = 0;
+                game1Answered = false;
+                renderGame1(); }
+            if (num === 2) { game2Data.forEach(d => d.matched = false);
+                game2Matches = 0;
+                game2Selected = null;
+                game2Lock = false;
+                renderGame2(); }
+            if (num === 3) { game3Items = [];
+                renderGame3(); }
+            if (num === 4) { game4Index = 0;
+                game4Score = 0;
+                game4Answered = false;
+                renderGame4(); }
+            if (num === 5) { game5Data.forEach(d => d.matched = false);
+                game5Matches = 0;
+                game5Selected = null;
+                game5Lock = false;
+                renderGame5(); }
+        }
+
+        function hideGame(num) {
+            document.getElementById('game' + num).classList.remove('active');
+            document.getElementById('mainMenu').style.display = 'block';
+        }
+
+        // 初始化：遊戲3的拖曳事件（用全局函數）
+        // 排序檢查函數
+        window.dragStart = dragStart;
+        window.dragEnd = dragEnd;
+        window.dragOver = dragOver;
+        window.drop = drop;
+        window.checkGame3 = checkGame3;
+        window.resetGame3 = resetGame3;
+
+        // 頁面加載時預載遊戲1
+        window.onload = function() {
+            // 預先初始化
+        };
+    </script>
+
+</body>
+</html>
